@@ -13,7 +13,8 @@ Vue.config.productionTip = false
 
 Vue.use(VueGoogleMaps, {
   load: {
-    key: 'Google map API key',
+    // set VUE_APP_GOOGLE_MAPS_API_KEY in a .env.local file (see .env.example)
+    key: process.env.VUE_APP_GOOGLE_MAPS_API_KEY,
     libraries: 'places'
   }
 })

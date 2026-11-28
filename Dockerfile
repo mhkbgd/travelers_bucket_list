@@ -1,4 +1,4 @@
-FROM node:lts-alpine
+FROM node:22-alpine
 
 # install simple http server for serving static content
 RUN npm install -g http-server
@@ -6,17 +6,19 @@ RUN npm install -g http-server
 # make the 'app' folder the current working directory
 WORKDIR /app
 
-# copy both 'package.json' and 'package-lock.json' (if available)
+# install exactly the dependency versions in package-lock.json
 COPY package*.json ./
-
-# install project dependencies
-RUN npm install
+RUN npm ci
 
 # copy project files and folders to the current working directory (i.e. 'app' folder)
 COPY . .
 
+# Google Maps key, baked into the build (docker build --build-arg VUE_APP_GOOGLE_MAPS_API_KEY=... .)
+ARG VUE_APP_GOOGLE_MAPS_API_KEY
+
 # build app for production with minification
-RUN npm run build
+# (webpack 4 needs the legacy OpenSSL provider on Node 17+)
+RUN NODE_OPTIONS=--openssl-legacy-provider npm run build
 
 EXPOSE 8080
 CMD [ "http-server", "dist" ]
